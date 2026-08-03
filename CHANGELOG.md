@@ -2,6 +2,17 @@
 
 すべての変更点は本ファイルに記録されます。
 
+## [1.4.0] - 2026-08-03
+
+### 追加・変更 (Added & Changed)
+- **🧱 ES Modules による大規模コード構造リファクタリング**: 
+  - `app.js` の神ファイル化を解消し、4つの独立モジュール (`js/calculator.js`, `js/store.js`, `js/ui-table.js`, `js/ui-diagram.js`) に役割分割。
+  - `js/calculator.js`: 斜長・角度・累計計算等の純粋計算ロジックを独立化。
+  - `js/store.js`: アプリケーション状態の一元管理（Pub/Subパターン）および LocalStorage 保存・復元ロジックの分離。
+  - `js/ui-table.js`: 累計テーブルの差分レンダリングおよびアクセシビリティ対応（`role="button"`, キーボード `Enter`/`Space` 操作対応）。
+  - `js/ui-diagram.js`: SVG断面図解描画処理のモジュール化。
+- **🔄 PWAキャッシュ更新**: Service Worker (`sw.js`) のキャッシュ名を `stair-layout-v1.4` に更新し、新規モジュールファイル群をキャッシュリストに追加。
+
 ## [1.3.0] - 2026-08-03
 
 ### 追加・変更 (Added & Changed)

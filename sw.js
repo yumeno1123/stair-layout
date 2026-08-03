@@ -3,12 +3,16 @@
  * 概要: オフライン（電波の届かない現場）でもアプリを起動・利用可能にするキャッシュ制御
  */
 
-const CACHE_NAME = 'stair-layout-v1.2';
+const CACHE_NAME = 'stair-layout-v1.4';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
     './style.css',
     './app.js',
+    './js/calculator.js',
+    './js/store.js',
+    './js/ui-table.js',
+    './js/ui-diagram.js',
     './manifest.json',
     './icon.svg',
     './icon-512.jpg'
