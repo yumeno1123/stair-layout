@@ -188,6 +188,28 @@ body {
     transform: scale(0.96);
 }
 
+/* 図解カード用ステッパー */
+.diagram-stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.step-btn-sm {
+    width: 38px;
+    height: 34px;
+    font-size: 1.1rem;
+    border-radius: 6px;
+}
+
+.diagram-step-count {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    min-width: 42px;
+    text-align: center;
+}
+
 .stepper input {
     flex: 1;
 }

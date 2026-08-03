@@ -3,7 +3,7 @@
  * 概要: オフライン（電波の届かない現場）でもアプリを起動・利用可能にするキャッシュ制御
  */
 
-const CACHE_NAME = 'stair-layout-v1';
+const CACHE_NAME = 'stair-layout-v1.2';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',

@@ -18,6 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const toggleDiagram = document.getElementById('toggle-diagram');
     const diagramContainer = document.getElementById('diagram-container');
     const stairSvg = document.getElementById('stair-svg');
+    const btnDiagramMinus = document.getElementById('btn-diagram-minus');
+    const btnDiagramPlus = document.getElementById('btn-diagram-plus');
+    const diagramStepDisplay = document.getElementById('diagram-step-display');
 
     const resSingleHypot = document.getElementById('res-single-hypot');
     const resAngle = document.getElementById('res-angle');
@@ -53,12 +56,8 @@ document.addEventListener('DOMContentLoaded', () => {
             toggleSummary.checked = false;
         }
 
-        // デフォルトOFFに設定 (初回起動時)
-        if (savedDiagram !== null) {
-            toggleDiagram.checked = (savedDiagram === 'true');
-        } else {
-            toggleDiagram.checked = false;
-        }
+        // 階段イメージ図解はデフォルト非表示 (OFF)
+        toggleDiagram.checked = false;
 
         if (savedChecked) {
             try {
@@ -94,6 +93,8 @@ document.addEventListener('DOMContentLoaded', () => {
             summaryContainer.classList.remove('hidden');
         } else {
             summaryContainer.classList.add('hidden');
+            // 計算結果表示がOFFになった場合、連動して図解表示スイッチもOFFにする
+            toggleDiagram.checked = false;
         }
 
         // 1段の斜長 L = sqrt(H^2 + W^2)
@@ -103,8 +104,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const angleRad = (H > 0 && W > 0) ? Math.atan2(H, W) : 0;
         const angleDeg = angleRad * (180 / Math.PI);
 
-        // 基本数値の表示更新
-        resSingleHypot.innerHTML = singleHypot ? `${singleHypot.toFixed(1)} <small>mm</small>` : '---';
+        // 基本数値の表示更新 (1段あたりの斜長のみ小数点以下2桁表示)
+        resSingleHypot.innerHTML = singleHypot ? `${singleHypot.toFixed(2)} <small>mm</small>` : '---';
         resAngle.innerHTML = angleDeg ? `${angleDeg.toFixed(1)} <small>°</small>` : '---';
         resTotalHeight.innerHTML = (H && n) ? `${(H * n).toLocaleString()} <small>mm</small>` : '---';
         resTotalDepth.innerHTML = (W && n) ? `${(W * n).toLocaleString()} <small>mm</small>` : '---';
@@ -124,6 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 図解の表示・非表示制御 (段数 n を直接渡します)
         if (toggleDiagram.checked) {
             diagramContainer.classList.remove('hidden');
+            if (diagramStepDisplay) diagramStepDisplay.textContent = `${n}段`;
             renderDiagram(H, W, singleHypot, n);
         } else {
             diagramContainer.classList.add('hidden');
@@ -159,8 +161,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const accumDepth = W * i;
 
             tr.innerHTML = `
-                <td class="col-step">${i} 段目</td>
-                <td class="col-accum">${displayAccum.toFixed(1)}</td>
+                <td class="col-step">${i}</td>
+                <td class="col-accum">${Math.round(displayAccum).toLocaleString()}</td>
                 <td class="col-height">${accumHeight.toLocaleString()}</td>
                 <td class="col-depth">${accumDepth.toLocaleString()}</td>
             `;
@@ -239,7 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const hypotLineStep1 = `M ${startX} ${startY} L ${step1CornerX} ${startY - H * scale}`;
         const hypotLineTotal = `M ${startX} ${startY} L ${endX} ${endY}`;
 
-        const strL = `${L.toFixed(1)}mm`;
+        const strL = `${Math.round(L).toLocaleString()}mm`;
         const strTotalH = `${(H * n).toLocaleString()}mm`;
         const strTotalW = `${(W * n).toLocaleString()}mm`;
 
@@ -303,13 +305,35 @@ document.addEventListener('DOMContentLoaded', () => {
         updateAll();
     });
 
+    // 図解カード側の段数変更ボタン（ー / ＋）
+    if (btnDiagramMinus) {
+        btnDiagramMinus.addEventListener('click', () => {
+            let val = parseInt(stepsInput.value) || 1;
+            if (val > 1) {
+                stepsInput.value = val - 1;
+                updateAll();
+            }
+        });
+    }
+
+    if (btnDiagramPlus) {
+        btnDiagramPlus.addEventListener('click', () => {
+            let val = parseInt(stepsInput.value) || 0;
+            stepsInput.value = val + 1;
+            updateAll();
+        });
+    }
+
     toggleSummary.addEventListener('change', updateAll);
     toggleOffset.addEventListener('change', updateAll);
     toggleDiagram.addEventListener('change', updateAll);
 
     btnResetCheck.addEventListener('click', () => {
-        checkedSteps.clear();
-        updateAll();
+        if (checkedSteps.size === 0) return;
+        if (confirm('作業中のハイライト選択をすべて解除しますか？')) {
+            checkedSteps.clear();
+            updateAll();
+        }
     });
 
     // --- 7. 初期化処理 ---
