@@ -1,0 +1,24 @@
+{
+  "name": "階段墨出しサポート - 現場用斜長計算",
+  "short_name": "階段墨出し",
+  "description": "外構工事における階段側壁への墨出し作業をスマートフォンで迅速かつ正確に行うための支援Webアプリ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a237e",
+  "theme_color": "#1a237e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

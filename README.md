@@ -41,10 +41,14 @@
 
 ### Step 2: ファイルのアップロード
 1. 作成されたページ内の「uploading an existing file」リンクをクリックします。
-2. このフォルダ内にある以下のファイルをドラッグ＆ドロップでアップロードします。
+2. このフォルダ内にある以下のファイルをすべてドラッグ＆ドロップでアップロードします。
    - `index.html`
    - `style.css`
    - `app.js`
+   - `manifest.json`
+   - `sw.js`
+   - `icon.svg`
+   - `icon-512.jpg`
    - `README.md`
 3. ページ下部の **「Commit changes」** ボタンを押します。
 

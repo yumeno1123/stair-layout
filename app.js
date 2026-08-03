@@ -315,4 +315,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- 7. 初期化処理 ---
     loadSavedState();
     updateAll();
+
+    // --- 8. PWA (サービスワーカー/オフライン対応) の登録 ---
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('[PWA] Service Worker 登録成功:', reg.scope))
+                .catch(err => console.error('[PWA] Service Worker 登録失敗:', err));
+        });
+    }
 });
+
