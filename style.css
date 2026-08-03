@@ -466,3 +466,11 @@ input:checked + .slider:before {
     font-size: 0.8rem;
     color: var(--text-muted);
 }
+
+.app-version {
+    display: inline-block;
+    font-size: 0.75rem;
+    opacity: 0.85;
+    margin-left: 4px;
+    font-weight: bold;
+}
