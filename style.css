@@ -1,0 +1,447 @@
+/* ==========================================
+ * 階段墨出しサポート - スタイルシート (style.css)
+ * 現場・屋外利用に最適化した高コントラストデザイン
+ * ========================================== */
+
+/* --- 基本リセット & CSS変数 --- */
+:root {
+    --primary-color: #1a237e;      /* ダークブルー (メイン) */
+    --primary-light: #303f9f;
+    --accent-color: #d81b60;       /* ハイライト用アクセントピンク */
+    --accent-green: #2e7d32;       /* チェック状態グリーン */
+    --accent-yellow: #fff59d;      /* 行ハイライト背景 */
+    --accent-yellow-border: #fbc02d;
+    --bg-color: #f4f6f9;           /* 全体背景 */
+    --card-bg: #ffffff;            /* カード背景 */
+    --text-main: #212121;          /* メイン文字色 */
+    --text-muted: #616161;         /* 補足文字色 */
+    --border-color: #e0e0e0;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --radius: 12px;
+    --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    line-height: 1.5;
+    padding-bottom: 40px;
+}
+
+/* --- ヘッダー --- */
+.app-header {
+    background-color: var(--primary-color);
+    color: #ffffff;
+    text-align: center;
+    padding: 20px 16px 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.app-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.app-header .subtitle {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    margin-top: 4px;
+}
+
+/* --- コンテナ --- */
+.app-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* --- カードスタイル --- */
+.card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
+}
+
+.card h2 {
+    font-size: 1.1rem;
+    color: var(--primary-color);
+    margin-bottom: 14px;
+    border-bottom: 2px solid #e8eaf6;
+    padding-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    border-bottom: 2px solid #e8eaf6;
+    padding-bottom: 6px;
+}
+
+.card-header-row h2 {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+/* カードヘッダー用のコンパクトトグル */
+.toggle-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.toggle-inline-label {
+    font-size: 0.82rem;
+    font-weight: bold;
+    color: var(--text-main);
+}
+
+/* --- 入力フォーム --- */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-main);
+}
+
+.form-group label .unit {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: normal;
+}
+
+.form-group input[type="number"] {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    border: 2px solid #b0bec5;
+    border-radius: 8px;
+    text-align: center;
+    background-color: #fafafa;
+    color: var(--text-main);
+    transition: border-color 0.2s;
+}
+
+.form-group input[type="number"]:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background-color: #ffffff;
+}
+
+/* ステッパーボタン (+ -) */
+.stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.step-btn {
+    width: 54px;
+    height: 48px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    background-color: var(--primary-color);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+}
+
+.step-btn:active {
+    background-color: var(--primary-light);
+    transform: scale(0.96);
+}
+
+.stepper input {
+    flex: 1;
+}
+
+/* --- スイッチ --- */
+.toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+}
+
+.toggle-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.toggle-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.toggle-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+/* トグルスイッチCSS */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 54px;
+    height: 30px;
+    flex-shrink: 0;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #ccc;
+    transition: .3s;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .3s;
+}
+
+input:checked + .slider {
+    background-color: var(--primary-color);
+}
+
+input:checked + .slider:before {
+    transform: translateX(24px);
+}
+
+.slider.round {
+    border-radius: 34px;
+}
+
+.slider.round:before {
+    border-radius: 50%;
+}
+
+/* --- 図解エリア --- */
+.diagram-card {
+    transition: all 0.3s ease;
+}
+
+.diagram-card.hidden {
+    display: none;
+}
+
+.svg-wrapper {
+    width: 100%;
+    background-color: #fafafa;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    padding: 8px;
+}
+
+#stair-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* --- サマリーカード --- */
+.summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.summary-item {
+    background-color: #f5f5f5;
+    padding: 10px 12px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+}
+
+.summary-item.highlight {
+    background-color: #e8eaf6;
+    border: 1.5px solid #c5cae9;
+    grid-column: 1 / -1;
+}
+
+.summary-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.summary-value {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--primary-color);
+}
+
+.summary-item.highlight .summary-value {
+    font-size: 1.6rem;
+    color: var(--accent-color);
+}
+
+.summary-value small {
+    font-size: 0.85rem;
+    font-weight: normal;
+}
+
+/* --- 墨出しリスト --- */
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #e8eaf6;
+    padding-bottom: 6px;
+}
+
+.list-header h2 {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.reset-btn {
+    background-color: #eee;
+    border: 1px solid #ccc;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.reset-btn:active {
+    background-color: #ddd;
+}
+
+.list-offset-box {
+    background-color: #f0f4f9;
+    border: 1.5px solid #c5cae9;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+}
+
+.list-hint {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.stair-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 1rem;
+}
+
+.stair-table th {
+    background-color: #e8eaf6;
+    color: var(--primary-color);
+    padding: 10px 4px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-bottom: 2px solid #c5cae9;
+}
+
+.stair-table td {
+    padding: 13px 4px;
+    border-bottom: 1px solid #e0e0e0;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s;
+}
+
+.stair-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* 4列の幅調整 */
+.col-step { width: 18%; font-weight: 700; font-size: 0.9rem; }
+.col-accum { width: 36%; font-size: 1.25rem; font-weight: 800; color: var(--primary-color); }
+.col-height { width: 23%; font-size: 1rem; color: #37474f; }
+.col-depth { width: 23%; font-size: 1rem; color: #37474f; }
+
+/* 10cm加算時ハイライトスタイル */
+.offset-active .col-accum {
+    color: #c2185b;
+}
+
+.offset-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    background-color: #f8bbd0;
+    color: #880e4f;
+    padding: 1px 4px;
+    border-radius: 4px;
+    margin-left: 2px;
+    vertical-align: middle;
+}
+
+/* タップ・ハイライト行 */
+.stair-table tr.checked-row td {
+    background-color: var(--accent-yellow) !important;
+}
+
+.stair-table tr.checked-row .col-accum {
+    color: #2e7d32;
+}
+
+/* --- フッター --- */
+.app-footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
