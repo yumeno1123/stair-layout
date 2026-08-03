@@ -11,6 +11,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnMinusStep = document.getElementById('btn-minus-step');
     const btnPlusStep = document.getElementById('btn-plus-step');
 
+    const toggleSummary = document.getElementById('toggle-summary');
+    const summaryContainer = document.getElementById('summary-container');
+
     const toggleOffset = document.getElementById('toggle-offset');
     const toggleDiagram = document.getElementById('toggle-diagram');
     const diagramContainer = document.getElementById('diagram-container');
@@ -34,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const savedTread = localStorage.getItem('stair_tread');
         const savedSteps = localStorage.getItem('stair_steps');
         const savedOffset = localStorage.getItem('stair_offset');
+        const savedSummary = localStorage.getItem('stair_summary');
         const savedDiagram = localStorage.getItem('stair_diagram');
         const savedChecked = localStorage.getItem('stair_checked_steps');
 
@@ -41,6 +45,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (savedTread) treadInput.value = savedTread;
         if (savedSteps) stepsInput.value = savedSteps;
         if (savedOffset !== null) toggleOffset.checked = (savedOffset === 'true');
+
+        // デフォルトOFFに設定 (初回起動時)
+        if (savedSummary !== null) {
+            toggleSummary.checked = (savedSummary === 'true');
+        } else {
+            toggleSummary.checked = false;
+        }
 
         // デフォルトOFFに設定 (初回起動時)
         if (savedDiagram !== null) {
@@ -65,6 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('stair_tread', treadInput.value);
         localStorage.setItem('stair_steps', stepsInput.value);
         localStorage.setItem('stair_offset', toggleOffset.checked);
+        localStorage.setItem('stair_summary', toggleSummary.checked);
         localStorage.setItem('stair_diagram', toggleDiagram.checked);
         localStorage.setItem('stair_checked_steps', JSON.stringify(Array.from(checkedSteps)));
     }
@@ -76,6 +88,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const n = parseInt(stepsInput.value) || 0;
         const is10cmOffset = toggleOffset.checked;
         const offsetVal = is10cmOffset ? 100 : 0; // 10cm = 100mm加算
+
+        // 基本計算結果カードの表示・非表示トグル
+        if (toggleSummary.checked) {
+            summaryContainer.classList.remove('hidden');
+        } else {
+            summaryContainer.classList.add('hidden');
+        }
 
         // 1段の斜長 L = sqrt(H^2 + W^2)
         const singleHypot = (H > 0 && W > 0) ? Math.sqrt(H * H + W * W) : 0;
@@ -102,10 +121,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // テーブルの再構築
         renderTable(n, singleHypot, offsetVal, H, W);
 
-        // 図解の表示・非表示制御
+        // 図解の表示・非表示制御 (段数 n を直接渡します)
         if (toggleDiagram.checked) {
             diagramContainer.classList.remove('hidden');
-            renderDiagram(H, W, singleHypot);
+            renderDiagram(H, W, singleHypot, n);
         } else {
             diagramContainer.classList.add('hidden');
         }
@@ -160,60 +179,108 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // --- 5. 階段断面イメージ図の動的SVG描画 ---
-    function renderDiagram(H, W, L) {
-        if (H <= 0 || W <= 0) {
-            stairSvg.innerHTML = '<text x="200" y="120" text-anchor="middle" fill="#888">寸法を入力すると図解が表示されます</text>';
+    // --- 5. 階段断面イメージ図の動的SVG描画 (1段あたりの高さ・奥行の寸法を削除) ---
+    function renderDiagram(H, W, L, n) {
+        if (H <= 0 || W <= 0 || n <= 0) {
+            stairSvg.innerHTML = '<text x="200" y="130" text-anchor="middle" fill="#888">寸法を入力すると図解が表示されます</text>';
             return;
         }
 
-        const svgWidth = 400;
-        const svgHeight = 240;
-        const margin = 50;
+        stairSvg.setAttribute('viewBox', '0 0 440 260');
 
-        const displaySteps = 2;
+        const svgWidth = 440;
+        const svgHeight = 260;
+
+        const marginLeft = 65;
+        const marginRight = 85;
+        const marginTop = 45;
+        const marginBottom = 45;
+
+        const displaySteps = Math.max(n, 1);
+
         const totalW = W * displaySteps;
         const totalH = H * displaySteps;
 
-        const scaleX = (svgWidth - margin * 2) / totalW;
-        const scaleY = (svgHeight - margin * 2) / totalH;
+        const scaleX = (svgWidth - marginLeft - marginRight) / totalW;
+        const scaleY = (svgHeight - marginTop - marginBottom) / totalH;
         const scale = Math.min(scaleX, scaleY);
 
-        const startX = margin;
-        const startY = svgHeight - margin;
+        const startX = marginLeft;
+        const startY = svgHeight - marginBottom;
 
         let pathD = `M ${startX} ${startY}`;
-        let currentX = startX;
-        let currentY = startY;
+        let stepBadgesSvg = '';
 
-        for (let i = 0; i < displaySteps; i++) {
-            currentX += W * scale;
-            pathD += ` L ${currentX} ${currentY}`;
-            currentY -= H * scale;
-            pathD += ` L ${currentX} ${currentY}`;
+        for (let i = 1; i <= displaySteps; i++) {
+            const curX = startX + W * i * scale;
+            const prevX = startX + W * (i - 1) * scale;
+            const curY = startY - H * i * scale;
+            
+            pathD += ` L ${prevX} ${curY} L ${curX} ${curY}`;
+
+            // 1段目および5の倍数段（1, 5, 10...）の場合に数字バッジを描画
+            if (i === 1 || i % 5 === 0) {
+                const badgeX = prevX + (W * scale) / 2;
+                const badgeY = curY - 7;
+                stepBadgesSvg += `
+                    <g transform="translate(${badgeX}, ${badgeY})">
+                        <circle cx="0" cy="0" r="7.5" fill="#1a237e" />
+                        <text x="0" y="1" font-size="9.5" font-weight="bold" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">${i}</text>
+                    </g>
+                `;
+            }
         }
 
-        const hypotLine = `M ${startX} ${startY} L ${currentX} ${currentY}`;
+        const step1CornerX = startX + W * scale;
 
-        const strH = `${H}mm`;
-        const strW = `${W}mm`;
+        const endX = startX + totalW * scale;
+        const endY = startY - totalH * scale;
+
+        const hypotLineStep1 = `M ${startX} ${startY} L ${step1CornerX} ${startY - H * scale}`;
+        const hypotLineTotal = `M ${startX} ${startY} L ${endX} ${endY}`;
+
         const strL = `${L.toFixed(1)}mm`;
+        const strTotalH = `${(H * n).toLocaleString()}mm`;
+        const strTotalW = `${(W * n).toLocaleString()}mm`;
 
         stairSvg.innerHTML = `
-            <!-- 背景グリッドガイド -->
-            <line x1="${startX}" y1="${startY}" x2="${currentX}" y2="${startY}" stroke="#e0e0e0" stroke-dasharray="4,4" />
-            <line x1="${currentX}" y1="${startY}" x2="${currentX}" y2="${currentY}" stroke="#e0e0e0" stroke-dasharray="4,4" />
+            <style>
+                .svg-txt { font-family: sans-serif; font-size: 12px; font-weight: bold; paint-order: stroke fill; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+                .svg-txt-title { font-size: 13px; fill: #1a237e; }
+                .svg-txt-hypot { fill: #d81b60; font-size: 13px; }
+                .svg-txt-total { fill: #37474f; font-size: 11.5px; }
+            </style>
 
-            <!-- 階段のステップ構造 (青線) -->
-            <path d="${pathD}" fill="none" stroke="#1a237e" stroke-width="4" stroke-linejoin="round" />
+            <!-- 外枠背景グリッドガイド -->
+            <line x1="${startX}" y1="${startY}" x2="${endX}" y2="${startY}" stroke="#cfd8dc" stroke-dasharray="4,4" stroke-width="1.5" />
+            <line x1="${endX}" y1="${startY}" x2="${endX}" y2="${endY}" stroke="#cfd8dc" stroke-dasharray="4,4" stroke-width="1.5" />
 
-            <!-- 斜長を表す赤色の斜線 (破線) -->
-            <path d="${hypotLine}" fill="none" stroke="#d81b60" stroke-width="3" stroke-dasharray="6,4" />
+            <!-- 全体の斜長ガイドライン (うすい灰色点線) -->
+            <path d="${hypotLineTotal}" fill="none" stroke="#b0bec5" stroke-width="2" stroke-dasharray="4,4" />
 
-            <!-- 寸法ラベル -->
-            <text x="${startX + (W * scale) + 8}" y="${startY - (H * scale) / 2}" fill="#1a237e" font-size="12" font-weight="bold">H: ${strH}</text>
-            <text x="${startX + (W * scale) / 2}" y="${startY + 18}" fill="#1a237e" font-size="12" font-weight="bold" text-anchor="middle">W: ${strW}</text>
-            <text x="${startX + (W * scale) / 2 - 10}" y="${startY - (H * scale) / 2 - 10}" fill="#d81b60" font-size="13" font-weight="bold" transform="rotate(${-Math.atan2(H, W) * 180 / Math.PI}, ${startX + (W * scale) / 2}, ${startY - (H * scale) / 2})">1段斜長: ${strL}</text>
+            <!-- 階段のステップ構造 (全段数分描画、青色太線) -->
+            <path d="${pathD}" fill="none" stroke="#1a237e" stroke-width="3.5" stroke-linejoin="round" />
+
+            <!-- 1段目の斜長を表す赤色の斜線 (強調) -->
+            <path d="${hypotLineStep1}" fill="none" stroke="#d81b60" stroke-width="4" />
+
+            <!-- 1段目の直角三角形を示す底面の補助点線 -->
+            <line x1="${startX}" y1="${startY}" x2="${step1CornerX}" y2="${startY}" stroke="#d81b60" stroke-width="1.5" stroke-dasharray="3,3" />
+
+            <!-- 1段目および5の倍数段の数字バッジ -->
+            ${stepBadgesSvg}
+
+            <!-- 図解タイトル -->
+            <text x="15" y="22" class="svg-txt svg-txt-title">【${n}段の断面図解】</text>
+
+            <!-- 1段あたりの斜長 L -->
+            <text x="${startX + (W * scale) / 2 + 10}" y="${startY - (H * scale) / 2 + 20}" class="svg-txt svg-txt-hypot" transform="rotate(${-Math.atan2(H, W) * 180 / Math.PI}, ${startX + (W * scale) / 2}, ${startY - (H * scale) / 2})">1段斜長: ${strL}</text>
+
+            <!-- 累計高さ (全高) -->
+            <text x="${endX + 8}" y="${(startY + endY) / 2 + 4}" class="svg-txt svg-txt-total" text-anchor="start">累計高: ${strTotalH}</text>
+
+            <!-- 累計奥行 (全奥行) -->
+            <text x="${(startX + endX) / 2}" y="${startY + 24}" class="svg-txt svg-txt-total" text-anchor="middle">累計奥行: ${strTotalW}</text>
         `;
     }
 
@@ -236,6 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateAll();
     });
 
+    toggleSummary.addEventListener('change', updateAll);
     toggleOffset.addEventListener('change', updateAll);
     toggleDiagram.addEventListener('change', updateAll);
 

@@ -74,6 +74,7 @@ body {
     padding: 18px 16px;
     box-shadow: var(--shadow);
     border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
 }
 
 .card h2 {
@@ -265,15 +266,13 @@ input:checked + .slider:before {
     border-radius: 50%;
 }
 
-/* --- 図解エリア --- */
-.diagram-card {
-    transition: all 0.3s ease;
-}
-
+/* 非表示切り替え用クラス */
+.summary-card.hidden,
 .diagram-card.hidden {
     display: none;
 }
 
+/* --- 図解エリア --- */
 .svg-wrapper {
     width: 100%;
     background-color: #fafafa;
