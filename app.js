@@ -225,7 +225,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('./sw.js')
-                .then(reg => console.log('[PWA] Service Worker 登録成功:', reg.scope))
+                .then(reg => {
+                    console.log('[PWA] Service Worker 登録成功:', reg.scope);
+                    reg.update(); // 最新版があるか毎回サーバーに問い合わせ
+                })
                 .catch(err => console.error('[PWA] Service Worker 登録失敗:', err));
         });
     }

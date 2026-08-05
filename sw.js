@@ -47,18 +47,27 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-// リクエスト発生時：キャッシュがあればキャッシュから返し、無ければネットワークへ
+// リクエスト発生時：ネットワーク優先 (Network First) 戦略
+// オンライン時は最新のコードを取得し、オフライン（電波の届かない現場）時のみキャッシュから返します
 self.addEventListener('fetch', (event) => {
+    // GETリクエスト以外はそのままネットワークへ
+    if (event.request.method !== 'GET') return;
+
     event.respondWith(
-        caches.match(event.request).then((response) => {
-            // キャッシュに存在する場合はそれを返す
-            if (response) {
-                return response;
-            }
-            // キャッシュになければネットワークから取得
-            return fetch(event.request).catch(() => {
-                // オフライン時のフォールバック処理が必要な場合はここに追加
-            });
-        })
+        fetch(event.request)
+            .then((networkResponse) => {
+                // 正常に最新取得できた場合はキャッシュも更新
+                if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+                    const responseToCache = networkResponse.clone();
+                    caches.open(CACHE_NAME).then((cache) => {
+                        cache.put(event.request, responseToCache);
+                    });
+                }
+                return networkResponse;
+            })
+            .catch(() => {
+                // 電波の届かないオフライン時は保存済みのキャッシュを返す
+                return caches.match(event.request);
+            })
     );
 });
