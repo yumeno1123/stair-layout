@@ -65,18 +65,21 @@ export function renderDiagram(stairSvg, riser, tread, singleHypot, steps) {
         }
     }
 
-    const step1CornerX = startX + tread * scale;
     const endX = startX + totalW * scale;
     const endY = startY - totalH * scale;
 
-    const hypotLineStep1 = `M ${startX} ${startY} L ${step1CornerX} ${startY - riser * scale}`;
     const hypotLineTotal = `M ${startX} ${startY} L ${endX} ${endY}`;
 
-    const strL = `${Math.round(singleHypot).toLocaleString()}mm`;
+    const totalHypot = singleHypot * steps;
+    const strTotalHypot = `${Math.round(totalHypot).toLocaleString()}mm`;
     const strTotalH = `${(riser * steps).toLocaleString()}mm`;
     const strTotalW = `${(tread * steps).toLocaleString()}mm`;
     const angleRad = Math.atan2(riser, tread);
     const angleDeg = angleRad * (180 / Math.PI);
+
+    // 斜線の中心位置 (ラベルの傾斜配置用)
+    const midX = (startX + endX) / 2;
+    const midY = (startY + endY) / 2;
 
     stairSvg.innerHTML = `
         <style>
@@ -90,17 +93,11 @@ export function renderDiagram(stairSvg, riser, tread, singleHypot, steps) {
         <line x1="${startX}" y1="${startY}" x2="${endX}" y2="${startY}" stroke="#cfd8dc" stroke-dasharray="4,4" stroke-width="1.5" />
         <line x1="${endX}" y1="${startY}" x2="${endX}" y2="${endY}" stroke="#cfd8dc" stroke-dasharray="4,4" stroke-width="1.5" />
 
-        <!-- 全体の斜長ガイドライン (うすい灰色点線) -->
-        <path d="${hypotLineTotal}" fill="none" stroke="#b0bec5" stroke-width="2" stroke-dasharray="4,4" />
-
         <!-- 階段のステップ構造 (全段数分描画、青色太線) -->
         <path d="${pathD}" fill="none" stroke="#1a237e" stroke-width="3.5" stroke-linejoin="round" />
 
-        <!-- 1段目の斜長を表す赤色の斜線 (強調) -->
-        <path d="${hypotLineStep1}" fill="none" stroke="#d81b60" stroke-width="4" />
-
-        <!-- 1段目の直角三角形を示す底面の補助点線 -->
-        <line x1="${startX}" y1="${startY}" x2="${step1CornerX}" y2="${startY}" stroke="#d81b60" stroke-width="1.5" stroke-dasharray="3,3" />
+        <!-- 全体の累計斜長を表す赤色の斜線 (強調ライン) -->
+        <path d="${hypotLineTotal}" fill="none" stroke="#d81b60" stroke-width="3.5" />
 
         <!-- 1段目および5の倍数段の数字バッジ -->
         ${stepBadgesSvg}
@@ -108,8 +105,8 @@ export function renderDiagram(stairSvg, riser, tread, singleHypot, steps) {
         <!-- 図解タイトル -->
         <text x="15" y="22" class="svg-txt svg-txt-title">【${steps}段の断面図解】</text>
 
-        <!-- 1段あたりの斜長 L -->
-        <text x="${startX + (tread * scale) / 2 + 10}" y="${startY - (riser * scale) / 2 + 20}" class="svg-txt svg-txt-hypot" transform="rotate(${-angleDeg}, ${startX + (tread * scale) / 2}, ${startY - (riser * scale) / 2})">1段斜長: ${strL}</text>
+        <!-- 累計斜長 (全斜長) -->
+        <text x="${midX - 15}" y="${midY - 10}" class="svg-txt svg-txt-hypot" transform="rotate(${-angleDeg}, ${midX}, ${midY})">累計斜長: ${strTotalHypot}</text>
 
         <!-- 累計高さ (全高) -->
         <text x="${endX + 8}" y="${(startY + endY) / 2 + 4}" class="svg-txt svg-txt-total" text-anchor="start">累計高: ${strTotalH}</text>
