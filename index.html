@@ -54,6 +54,42 @@
             </div>
         </section>
 
+        <!-- 割振シミュレーターカード (全体寸法からの逆算) -->
+        <section class="card allocator-card">
+            <div class="card-header-row">
+                <h2>🔄 全体寸法からの割振シミュレーター</h2>
+            </div>
+            <p class="card-desc">現場の全高・全奥行を入力すると、最適な段数・蹴上がり・踏み面を一覧で試算します。</p>
+
+            <div class="form-grid margin-bottom-sm">
+                <div class="form-group">
+                    <label for="total-height-input">全体高さ (全高) <span class="unit">mm</span></label>
+                    <input type="number" id="total-height-input" inputmode="decimal" step="any" value="1800" min="1" placeholder="例: 1800">
+                </div>
+                <div class="form-group">
+                    <label for="total-depth-input">全体奥行き (全奥行) <span class="unit">mm</span></label>
+                    <input type="number" id="total-depth-input" inputmode="decimal" step="any" value="3000" min="1" placeholder="例: 3000">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="allocator-table">
+                    <thead>
+                        <tr>
+                            <th>段数</th>
+                            <th>蹴上がり</th>
+                            <th>踏み面</th>
+                            <th>快適度評価</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allocator-table-body">
+                        <!-- JavaScriptで動的生成します -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
         <!-- 計算結果サマリーカード (デフォルトOFF/非表示) -->
         <section class="card summary-card hidden" id="summary-container">
             <div class="card-header-row">
@@ -108,7 +144,10 @@
         <section class="card list-card">
             <div class="list-header">
                 <h2>📍 墨出し用 累計リスト</h2>
-                <button type="button" id="btn-reset-check" class="reset-btn">選択解除</button>
+                <div class="list-header-actions">
+                    <button type="button" id="btn-share-line" class="line-btn">💬 LINEで送る</button>
+                    <button type="button" id="btn-reset-check" class="reset-btn">選択解除</button>
+                </div>
             </div>
 
             <!-- 10cm 基準加算スイッチ -->
@@ -146,7 +185,7 @@
     </main>
 
     <footer class="app-footer">
-        <p>階段墨出しサポート <span class="app-version">v1.4.0</span></p>
+        <p>階段墨出しサポート <span class="app-version">v1.5.0</span></p>
     </footer>
 
     <script type="module" src="app.js"></script>

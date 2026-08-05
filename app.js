@@ -12,6 +12,9 @@ import {
 } from './js/calculator.js';
 import { renderStairTable } from './js/ui-table.js';
 import { renderDiagram } from './js/ui-diagram.js';
+import { generateLineShareText, shareToLine } from './js/share.js';
+import { calculateAllocations } from './js/allocator.js';
+import { renderAllocationTable } from './js/ui-allocator.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     // --- 1. DOM要素の取得 ---
@@ -40,6 +43,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const thAccum = document.getElementById('th-accum');
     const tableBody = document.getElementById('table-body');
     const btnResetCheck = document.getElementById('btn-reset-check');
+    const btnShareLine = document.getElementById('btn-share-line');
+
+    const totalHeightInput = document.getElementById('total-height-input');
+    const totalDepthInput = document.getElementById('total-depth-input');
+    const allocatorTableBody = document.getElementById('allocator-table-body');
+
+    // --- 割り振りシミュレーターの更新関数 ---
+    function updateAllocations() {
+        if (!totalHeightInput || !totalDepthInput || !allocatorTableBody) return;
+        const totalHeight = parseFloat(totalHeightInput.value) || 0;
+        const totalDepth = parseFloat(totalDepthInput.value) || 0;
+        const candidates = calculateAllocations(totalHeight, totalDepth);
+
+        renderAllocationTable(allocatorTableBody, candidates, ({ steps, riser, tread }) => {
+            store.setState({ steps, riser, tread });
+        });
+    }
 
     // --- 2. 画面UI更新関数 (ストアの状態変更に伴い発火) ---
     function updateUI(state) {
@@ -150,6 +170,25 @@ document.addEventListener('DOMContentLoaded', () => {
             store.clearCheckedSteps();
         }
     });
+
+    if (btnShareLine) {
+        btnShareLine.addEventListener('click', () => {
+            const currentState = store.getState();
+            const singleHypot = calculateSingleHypot(currentState.riser, currentState.tread);
+            const shareText = generateLineShareText(currentState, singleHypot);
+            shareToLine(shareText);
+        });
+    }
+
+    // 全高・全奥行入力時の割り振りテーブル動的更新
+    [totalHeightInput, totalDepthInput].forEach(input => {
+        if (input) {
+            input.addEventListener('input', updateAllocations);
+        }
+    });
+
+    // 初期表示時に割振テーブルを描画
+    updateAllocations();
 
     // --- 5. PWA (サービスワーカー) の登録 ---
     if ('serviceWorker' in navigator) {
