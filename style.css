@@ -57,6 +57,57 @@ body {
     margin-top: 4px;
 }
 
+/* --- タブナビゲーション --- */
+.tab-nav-wrapper {
+    background-color: var(--primary-color);
+    padding: 0 16px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tab-nav {
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    gap: 4px;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 12px 6px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.7);
+    background: transparent;
+    border: none;
+    border-bottom: 4px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    user-select: none;
+}
+
+.tab-btn:hover {
+    color: #ffffff;
+}
+
+.tab-btn.active {
+    color: #ffffff;
+    border-bottom-color: var(--accent-color);
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* タブパネル表示切替 */
+.tab-panel.hidden {
+    display: none !important;
+}
+
+.tab-panel.active {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
 /* --- コンテナ --- */
 .app-container {
     max-width: 600px;

@@ -49,6 +49,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalDepthInput = document.getElementById('total-depth-input');
     const allocatorTableBody = document.getElementById('allocator-table-body');
 
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    // --- タブ切り替え関数 ---
+    function switchTab(targetPanelId) {
+        tabBtns.forEach(btn => {
+            if (btn.dataset.tab === targetPanelId) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        tabPanels.forEach(panel => {
+            if (panel.id === targetPanelId) {
+                panel.classList.add('active');
+                panel.classList.remove('hidden');
+            } else {
+                panel.classList.remove('active');
+                panel.classList.add('hidden');
+            }
+        });
+    }
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            switchTab(btn.dataset.tab);
+        });
+    });
+
     // --- 割り振りシミュレーターの更新関数 ---
     function updateAllocations() {
         if (!totalHeightInput || !totalDepthInput || !allocatorTableBody) return;
@@ -58,6 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         renderAllocationTable(allocatorTableBody, candidates, ({ steps, riser, tread }) => {
             store.setState({ steps, riser, tread });
+            switchTab('panel-calculator'); // 割振りを採用したら自動的に墨出し計算タブに戻る
         });
     }
 
